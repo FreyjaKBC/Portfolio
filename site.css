@@ -1580,3 +1580,4 @@ body.dark .gem-score, body.arcade .gem-score { background: rgba(251, 246, 234, .
   box-shadow: inset 0 0 0 1px rgba(40, 25, 10, .14), inset 0 1px 4px rgba(40, 25, 10, .18);
   background: linear-gradient(140deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, 0) 38%); }   /* the print sits slightly into the frame, with a hint of gloss */
 .real-portrait figcaption { bottom: 18px; }
+.mdot.eol { visibility: hidden; }   /* see tidyDots in site.js */

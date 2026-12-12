@@ -145,7 +145,9 @@ window.__roomRAF = (() => {
     mixColours(performance.now()); from = { core: CORE.slice(), edge: EDGE.slice() };
     pal = (pal + 1) % PALETTES.length; to = PALETTES[pal]; mixT0 = performance.now();
     lampBtn.setAttribute('aria-label', 'Change the lava colour (now ' + to.name + ')');
-    if (window.__lavaPause && window.__lavaLast != null) frame(window.__lavaLast);   // redraw at once even when paused
+    // not animating (reduced motion, or paused): jump straight to the new colour and redraw once, so the tap always shows
+    const still = window.__lavaPause || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { mixT0 = -1; if (window.__lavaLast != null) frame(window.__lavaLast); }
   });
   function frame(t) {
     mixColours(performance.now()); window.__lavaLast = t;
@@ -494,7 +496,7 @@ window.__roomRAF = (() => {
 })();
 
 // 9) Markers: click a marker on the desk to pick it up; a sheet of paper slides up and you draw on it.
-//    "Put the marker down", Esc or a click beside the paper puts it back and the paper slides away (the drawing is kept).
+//    Back, the × in the paper's corner, Esc or a click beside the paper puts it back and the paper slides away (the drawing is kept).
 //    Strokes are stored in paper units (paper width = 1000), so they stay put when the window is resized.
 (() => {
   const scene = document.querySelector('.scene'), ink = document.getElementById('ink'), paper = document.getElementById('paper'), dim = document.getElementById('paper-dim'), cur = document.getElementById('pen-cursor');
@@ -574,6 +576,9 @@ window.__roomRAF = (() => {
     if (a === 'down') drop(); if (a === 'clear') { strokes.length = 0; redraw(); }
   });
   document.getElementById('pen-tools').addEventListener('pointerdown', e => e.stopPropagation());
+  // a round × in the paper's corner: the way out that is always next to the drawing, also when zoomed in on a phone
+  const px = document.getElementById('paper-x');
+  if (px) { px.addEventListener('pointerdown', e => e.stopPropagation()); px.addEventListener('click', e => { e.stopPropagation(); drop(); }); }
   scene.addEventListener('pointerdown', e => {
     if (!pen || e.button > 0 || e.target.closest('.pen-hit')) return;
     if (e.target.closest('#pen-tools')) return;

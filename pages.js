@@ -11,7 +11,7 @@
   // ?open=<picture file name, without folder or extension> opens that picture large when the page loads (the notebook links use it)
   const stem = u => (u || '').split('/').pop().split('?')[0].replace(/\.\w+$/, '');
   const deepOpen = (els, go) => { const want = param('open'); if (!want) return;
-    const el = els.find(e => [e, ...e.querySelectorAll('img, source')].some(x => stem(x.dataset.src || x.getAttribute('src')) === want)); if (!el) return;
+    const el = els.find(e => [e, ...e.querySelectorAll('img, source')].some(x => stem(x.dataset.src || x.getAttribute('src')).replace(/-sm$/, '') === want)); if (!el) return;
     setTimeout(() => { el.scrollIntoView({ block: 'center' }); go ? go(el) : el.click(); backInBox(); }, 350); };
   const backInBox = () => { const c = cameFrom(), box = $('.lightbox.open'); if (!c || !box || $('.lb-back', box)) return;
     box.insertAdjacentHTML('beforeend', `<a class="lb-back" href="${esc(c.href)}" data-back>← Back to ${esc(c.label)}</a>`);
@@ -346,7 +346,7 @@
       let star = null;
       const wait = () => setTimeout(() => { if (document.hidden) return wait(); star = null; requestAnimationFrame(go); }, 1500 + -Math.log(1 - Math.random()) * 4000);
       const go = t => { c.clearRect(0, 0, cv.width, cv.height);   // the canvas covers the whole window: only touch it while a star flies
-        if (!star) { star = { x: Math.random() * cv.width * .6 + cv.width * .3, y: Math.random() * cv.height * .3, t0: t }; window.gemFound && gemFound('stars'); }
+        if (!star) { star = { x: Math.random() * cv.width * .6 + cv.width * .3, y: Math.random() * cv.height * .3, t0: t }; }
         const q = (t - star.t0) / 900; if (q > 1) { star = null; return wait(); }
         const x = star.x - q * 380, y = star.y + q * 180, g = c.createLinearGradient(x, y, x + 120, y - 57);
         g.addColorStop(0, `rgba(255,248,225,${Math.sin(q * Math.PI)})`); g.addColorStop(1, 'rgba(255,248,225,0)');
@@ -615,9 +615,9 @@
               ${j.page ? `<p><a href="job.html?id=${j.id}" style="font-weight:800">More about this job →</a></p>` : ''}`).join('')}
             </div></section></div>
         <div class="flash" aria-hidden="true"></div>`);
-      bindLightbox(app, S.photo.photos, 'photo'); twoWay(app);
+      bindLightbox(app, S.photo.photos, 'photo'); twoWay(app); deepOpen($$('.masonry .tile', app));
       // SURPRISE: a camera-flash every time a photo is opened
-      document.addEventListener('lightbox:open', () => { window.gemFound && gemFound('camera'); if (!reduce) $('.flash').animate([{ opacity: .9 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' }); });
+      document.addEventListener('lightbox:open', () => { if (!reduce) $('.flash').animate([{ opacity: .9 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' }); });
     },
 
     /* ---------- business card: CV ---------- */

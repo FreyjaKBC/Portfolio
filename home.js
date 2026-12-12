@@ -33,12 +33,14 @@
     if (touch && armed !== a) {                    // first tap on a touch screen: glow + label, second tap opens
       armed && armed.classList.remove('armed'); armed = a; a.classList.add('armed');
       // the label is pinned to the object (it scrolls with the page) and kept inside the screen
-      const r = a.getBoundingClientRect(); tag.textContent = a.dataset.label + ' · tap again'; tag.classList.add('on', 'pinned');
+      const r = a.getBoundingClientRect(); tag.textContent = a.dataset.label + ' · tap to open'; tag.classList.add('on', 'pinned');
       const w = tag.offsetWidth, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
       tag.style.transform = `translate(${x + scrollX}px, ${r.top + r.height / 2 + scrollY}px)`; return;
     }
     go(a);
   });
+  // touch: the pinned label is a button too, so you don't have to hit the (sometimes small) object a second time
+  tag.addEventListener('click', e => { if (!armed) return; e.preventDefault(); e.stopPropagation(); const a = armed; a.classList.remove('armed'); armed = null; go(a); });
   document.addEventListener('click', e => { if (armed && !e.target.closest('a.hit')) { armed.classList.remove('armed'); armed = null; tag.classList.remove('on'); } });
   // coming back from a page: start zoomed in on the object you left from, then zoom out
   const from = sessionStorage.getItem('room-from'), ret = sessionStorage.getItem('room-return');
@@ -88,11 +90,11 @@
 
   /* ---------- record player: pick a record, it plays (music is generated in the browser, so it is copyright-free) ---------- */
   const TRACKS = [
-    { name: 'Night window', sub: 'slow & dreamy', col: '#3a5fa0', bpm: 70, wave: 'triangle', crackle: true,
+    { name: 'Blue hour', sub: 'slow & dreamy', col: '#3a5fa0', bpm: 70, wave: 'triangle', crackle: true,
       chords: [[57, 60, 64, 67], [53, 57, 60, 64], [50, 53, 57, 60], [52, 55, 59, 62]], arp: [0, 2, 1, 3, 2, 1, 3, 2] },
-    { name: 'Lava lamp', sub: 'warm & wobbly', col: '#c23a2b', bpm: 84, wave: 'sine', crackle: true,
+    { name: 'Slow honey', sub: 'warm & mellow', col: '#c23a2b', bpm: 84, wave: 'sine', crackle: true,
       chords: [[62, 65, 69, 72], [58, 62, 65, 69], [60, 64, 67, 70], [57, 60, 64, 67]], arp: [0, 1, 2, 3, 2, 1, 0, 2] },
-    { name: 'Insert coin', sub: '8-bit bounce', col: '#2f6b4f', bpm: 128, wave: 'square', crackle: false,
+    { name: 'Pixel rain', sub: 'bright 8-bit bounce', col: '#2f6b4f', bpm: 128, wave: 'square', crackle: false,
       chords: [[60, 64, 67, 72], [57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79]], arp: [0, 1, 2, 3, 2, 1, 2, 3] }
   ];
   const crate = $('#music-crate'), rpHit = $('#rp-hit');
@@ -103,7 +105,7 @@
   function play(i) {
     stop(true);
     const C = new (window.AudioContext || window.webkitAudioContext)(), T = TRACKS[i], master = C.createGain(), lp = C.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = T.wave === 'square' ? 2600 : 1800; master.gain.value = 0; master.gain.linearRampToValueAtTime(.16, C.currentTime + 1.2);
+    lp.type = 'lowpass'; lp.frequency.value = T.wave === 'square' ? 2600 : 1800; master.gain.value = 0; master.gain.linearRampToValueAtTime(.24, C.currentTime + 1.2);   // a little louder than before (.16)
     lp.connect(master).connect(C.destination);
     const beat = 60 / T.bpm, note = (m, t, d, type, vol) => { const o = C.createOscillator(), g = C.createGain(); o.type = type; o.frequency.value = hz(m);
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.06, d * .3)); g.gain.exponentialRampToValueAtTime(.0008, t + d);
@@ -203,7 +205,7 @@
   const row = $('.sky-row', plain), cv = $('.shooting', row), cx = cv.getContext('2d');
   let flying = false;
   function shoot() {
-    if (flying || reduce || !document.body.classList.contains('night')) return; flying = true; window.gemFound && window.gemFound('stars');   // only counts when a star really flies
+    if (flying || reduce || !document.body.classList.contains('night')) return; flying = true;
     const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; cx.setTransform(d, 0, 0, d, 0, 0);
     const W = r.width, H = r.height, x0 = W * .7, y0 = H * .1, x1 = W * .36, y1 = H * .72, dur = 1100, t0 = performance.now();
     const L = Math.hypot(x1 - x0, y1 - y0), dx = (x1 - x0) / L, dy = (y1 - y0) / L;

@@ -159,7 +159,7 @@
     const f = document.createElement('footer'); f.className = 'site-footer';
     f.innerHTML = `<div class="wrap">
       <div><div class="tag" aria-live="polite">${esc(P.taglines[0])}</div>
-        <a class="btn ghost" style="color:#fbe6c4;border-color:#fbe6c4" href="index.html" data-room>← Back to the room</a></div>
+        <a class="btn ghost" style="color:#fbe6c4;border-color:#fbe6c4" href="index.html" data-room${page === 'home' ? ' data-up' : ''}>${page === 'home' ? '↑' : '←'} Back to the room</a></div>
       <div><h4>Explore</h4><ul>${S.nav.map(n => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}<li><a href="cv.html">CV</a></li></ul></div>
       <div><h4>Say hi</h4><ul>${P.email ? `<li><a href="mailto:${esc(P.email)}">${esc(P.email)}</a></li>` : ''}<li><a href="${esc(P.linkedin)}" target="_blank" rel="noopener">LinkedIn ↗</a></li>
         <li><a href="contact.html">Contact form</a></li></ul></div>
@@ -167,6 +167,8 @@
         <svg class="footer-cup" viewBox="0 0 40 30" aria-label="coffee"><path d="M6 8h22v10a9 9 0 0 1-9 9h-4a9 9 0 0 1-9-9z" fill="#f3ead6"/><path d="M28 11h3a4 4 0 0 1 0 8h-3" fill="none" stroke="#f3ead6" stroke-width="2.5"/>
         <path d="M13 2q2 3 0 5M19 2q2 3 0 5" fill="none" stroke="#fbe6c4" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/></svg></span></div></div>`;
     document.body.append(f);
+    // on the front page the room is right above: glide up instead of loading the page again
+    const up = f.querySelector('[data-up]'); up && up.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
     const tag = $('.tag', f); let i = 0;
     if (!reduce) setInterval(() => { i = (i + 1) % P.taglines.length; tag.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(6px)' }], { duration: 250 })
       .onfinish = () => { tag.textContent = P.taglines[i]; tag.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1 }], { duration: 400 }); }; }, 4200);
@@ -348,7 +350,27 @@
   }
   addEventListener('DOMContentLoaded', rise);
 
-  window.UI = { $, $$, esc, ph, imgOf, fakeVideo, lightbox, cameFrom, goBackTo, backLink, rememberWhereWeAre, projectById, jobById, projectCard, param, kindLabel, reduce, hash, rng, small, smallHTML };
+  /* ---------- middots: a " · " list never leaves a dot hanging at the end of a line (it hides when the line breaks right after it) ---------- */
+  const SKIP_DOTS = 'script,style,textarea,svg,title,.titles,.lightbox,[contenteditable]';
+  function tidyDots(root = document.body) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.data.includes(' · ') && !n.parentElement.closest(SKIP_DOTS) ? 1 : 3 });
+    const list = []; let n; while ((n = w.nextNode())) list.push(n);
+    list.forEach(n => { const f = document.createDocumentFragment();
+      n.data.split(' · ').forEach((part, i) => { if (!i) return f.append(part); const d = document.createElement('span'); d.className = 'mdot'; d.textContent = '·'; f.append('\u00a0', d, ' ' + part); });
+      n.replaceWith(f); });
+    placeDots();
+  }
+  const nextBox = nx => { if (nx.nodeType === 3 && nx.data.length > 1) { const r = document.createRange(); r.setStart(nx, 1); r.setEnd(nx, 2); return r.getClientRects()[0]; }
+    const el = nx.nodeType === 3 ? nx.nextSibling : nx; return el && el.getClientRects ? el.getClientRects()[0] : null; };
+  function placeDots() {
+    $$('.mdot').forEach(d => { d.classList.remove('eol'); const nx = d.nextSibling; if (!nx) return;
+      const a = d.getBoundingClientRect(), b = nextBox(nx);
+      if (b && b.height && b.top - a.top > a.height / 2) d.classList.add('eol'); });
+  }
+  addEventListener('load', () => { tidyDots(); document.fonts && document.fonts.ready.then(placeDots); });
+  { let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(placeDots, 150); }); }
+
+  window.UI = { $, $$, esc, ph, imgOf, fakeVideo, lightbox, cameFrom, goBackTo, backLink, rememberWhereWeAre, tidyDots, projectById, jobById, projectCard, param, kindLabel, reduce, hash, rng, small, smallHTML };
 
   /* ---------- drawings pinned from the room: they follow you around the site; drag to move, × to remove ---------- */
   const Pins = (() => {
@@ -383,7 +405,9 @@
   /* ---------- hidden gems: finding one shows a small, quiet score (1/12). Remembered in this browser only.
      Right after a find, clicking the score opens a short card about that gem; otherwise it leads to the hints in Behind the portfolio ---------- */
   const GEMS = ((S.gems || {}).groups || []).flatMap(g => g.items.map(i => i.id)).filter(Boolean);
-  let found = []; try { found = JSON.parse(localStorage.getItem('gems-found') || '[]').filter(id => GEMS.includes(id)); } catch (e) {}
+  // the list of finds is shared by every page (and tab): always read it fresh, so a page restored from back/forward never shows or saves an old count
+  const loadFound = () => { try { return JSON.parse(localStorage.getItem('gems-found') || '[]').filter(id => GEMS.includes(id)); } catch (e) { return found || []; } };
+  let found = []; found = loadFound();
   let badge = null, quiet, latest = null, card = null;
   const ITEMS = ((S.gems || {}).groups || []).flatMap(g => g.items);
   // a found gem can be read about: why it is there, how it was made and how it looks
@@ -396,7 +420,7 @@
     document.body.append(card); $('.gc-x', card).addEventListener('click', closeCard); $('.gc-x', card).focus(); };
   addEventListener('keydown', e => { if (e.key === 'Escape') closeCard(); });
   const showScore = (fresh) => {
-    if (!found.length || !GEMS.length) return;
+    if (!found.length || !GEMS.length) { if (badge) { badge.remove(); badge = null; } return; }
     if (!badge) { badge = document.createElement('a'); badge.className = 'gem-score'; badge.href = 'behind.html#spoilers';
       badge.addEventListener('click', e => { if (latest) { e.preventDefault(); openCard(latest); latest = null; badge.classList.remove('fresh'); } });
       document.body.append(badge); }
@@ -405,11 +429,15 @@
     badge.classList.toggle('all', found.length === GEMS.length);
     if (fresh) { badge.classList.remove('fresh'); void badge.offsetWidth; badge.classList.add('fresh'); clearTimeout(quiet); quiet = setTimeout(() => { badge.classList.remove('fresh'); latest = null; }, 7000); }
   };
-  window.gemFound = id => { if (!GEMS.includes(id) || found.includes(id)) return; found.push(id); latest = id;
+  window.gemFound = id => { found = loadFound(); if (!GEMS.includes(id) || found.includes(id)) return; found.push(id); latest = id;
     try { localStorage.setItem('gems-found', JSON.stringify(found)); } catch (e) {}
     showScore(true); document.dispatchEvent(new CustomEvent('gem:found', { detail: id })); };
-  window.gemsFound = () => found.slice();
+  window.gemsFound = () => (found = loadFound()).slice();
   showScore(false);
+  const refresh = () => { const now = loadFound(); if (now.join() !== found.join()) { found = now; showScore(false); } };
+  addEventListener('pageshow', e => { if (e.persisted) refresh(); });            // back/forward: the page comes back as it was left
+  addEventListener('storage', e => { if (e.key === 'gems-found') refresh(); });  // a find in another tab
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   // the gems that are a click or a hover away
   const CLICKS = [['#moon-hit', 'moon'], ['#lamp-hit', 'lava'], ['#shelf-lamp-hit', 'shelf'], ['#rp-hit', 'record'], ['.pen-hit', 'markers'], ['#coin', 'arcade']];
   document.addEventListener('click', e => { const t = e.target.closest && e.target; if (!t) return;

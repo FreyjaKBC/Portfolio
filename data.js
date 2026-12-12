@@ -429,7 +429,7 @@ window.SITE = {
     Design: ['Interaction design', 'UX/UI design', 'Designing for AI', 'Participatory design', 'Prototyping', 'Game design', 'Visual identity', 'Illustration'],
     Research: ['Interviews', 'Workshops & Make-exercises', 'Usability testing (SUS)', 'Thematic analysis', 'Experiments & statistics'],
     Tools: ['Figma', 'Adobe XD', 'Illustrator', 'Photoshop', 'InDesign', 'Lightroom', 'Premiere Pro', 'Procreate', 'Unity & C#', 'Python', 'R', 'Generative AI (Claude, ChatGPT, prompting)', 'Arduino', 'SolidWorks', 'Laser cutting & 3D printing'],
-    Making: ['Painting', 'Printmaking', 'Photography', 'Sewing', 'Crochet & knitting'],
+    Making: ['Painting', 'Printmaking', 'Ceramics', 'Photography', 'Sewing', 'Crochet & knitting'],
     Languages: ['Danish (native)', 'English (fluent)']
   },
   /* the contact page: a short chat on the red phone (hello -> pick a topic or just type -> name -> email -> the mail app opens) */
@@ -521,22 +521,23 @@ window.SITE = {
 
   /* the front page's "Off the clock" strip: a few real pieces, each leading to where it lives */
   offClock: {
-    eyebrow: 'Art, digital & clothing',
-    links: [['Paintings', 'paintings.html'], ['Digital art', 'digital.html'], ['Clothing', 'clothing.html']],
-    /* the carousel: a few at a time, arrows to see more. href = where the piece lives on the site; without one it opens large */
+    eyebrow: 'Art, photography & clothing',
+    links: [['Paintings', 'paintings.html'], ['Digital art', 'digital.html'], ['Photography', 'photo.html'], ['Clothing', 'clothing.html']],
+    /* the carousel: a few at a time, arrows to see more. href = the exact piece on its page (?open=); without one it opens large right here */
     items: [
-      { title: 'The Pink Man', img: 'media/art/pink-final.webp?v=3', href: 'paintings.html' },
-      { title: 'Dream Team', img: 'media/digital/posters/dream-1.webp?v=2', href: 'digital.html' },
-      { title: 'Faces', img: 'media/digital/line-5.webp', clip: 'media/digital/line-5.mp4', href: 'digital.html', white: true },
-      { title: 'A Candy Crush costume', img: 'media/clothing/phone.webp?v=2', href: 'clothing.html' },
-      { title: 'Metanoia', img: 'media/art/meta-clip.webp', clip: 'media/art/meta-clip.mp4', href: 'paintings.html' },
-      { title: 'A bouquet of paper flowers', img: 'media/about/bouquet.webp', href: 'about.html' },
-      { title: 'Ceramics', img: 'media/about/mug-butterflies.webp', href: 'about.html' },
+      { title: 'The Pink Man', img: 'media/art/pink-final.webp?v=3', href: 'paintings.html?open=pink-final' },
+      { title: 'Dream Team', img: 'media/digital/posters/dream-1.webp?v=2', href: 'digital.html?open=dream-1' },
+      { title: 'Faces', img: 'media/digital/line-5.webp', clip: 'media/digital/line-5.mp4', href: 'digital.html?open=line-5', white: true },
+      { title: 'Rice fields', img: 'media/photo/travel-03171-sm.webp', href: 'photo.html?open=travel-03171' },
+      { title: 'A Candy Crush costume', img: 'media/clothing/phone.webp?v=2', href: 'clothing.html?open=phone' },
+      { title: 'Metanoia', img: 'media/art/meta-clip.webp', clip: 'media/art/meta-clip.mp4', href: 'paintings.html?open=meta-clip' },
+      { title: 'A bouquet of paper flowers', img: 'media/about/bouquet.webp' },
       { title: 'A sunflower cup', img: 'media/about/sunflower-cup.webp' },
-      { title: 'A papier-mâché mobile', img: 'media/about/mobile.webp', href: 'about.html' },
+      { title: 'A papier-mâché mobile', img: 'media/about/mobile.webp' },
       { title: 'A wedding sign', img: 'media/about/sign-wedding.webp' },
-      { title: 'The Tiger, among the plants', img: 'media/about/tiger-home.webp', href: 'paintings.html' },
-      { title: 'A colourful cardboard face', img: 'media/about/collage.webp', href: 'about.html' }]
+      { title: 'Temple faces, Angkor', img: 'media/photo/travel-04020-sm.webp', href: 'photo.html?open=travel-04020' },
+      { title: 'The Tiger, among the plants', img: 'media/about/tiger-home.webp', href: 'paintings.html?open=tiger-final' },
+      { title: 'A colourful cardboard face', img: 'media/about/collage.webp' }]
   },
 
   /* the Art overview: one door per kind of work. img/clip is what the door shows */

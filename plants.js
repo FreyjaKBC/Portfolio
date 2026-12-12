@@ -73,7 +73,7 @@ const PLANTS = {"pothos": {"x": 200, "y": 480, "w": 1400, "h": 2820, "hit": "dat
       if (P.hit[(hy * P.hw + hx) * 4] < 128) continue;
       if (P.last && Math.hypot(x - P.last.x, y - P.last.y) < 40 && now - P.last.t < .2) continue;
       P.last = { x, y, t: now };
-      nudge(P, x, y, vx || 1, vy, 1); window.gemFound && window.gemFound('plants');
+      nudge(P, x, y, vx || 1, vy, 1);
     }
   });
   // Only leaves that are moving are drawn: first what lies behind them (so their resting spot doesn't show twice),
