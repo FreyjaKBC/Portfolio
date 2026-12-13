@@ -196,10 +196,12 @@
   { const t = readTrail(); while (t.length && same(t[t.length - 1].href, here())) t.pop(); saveTrail(t); }   // back on a page we came from (also with the browser's own back button)
   function rememberWhereWeAre(a) {
     if (a && a.hasAttribute('data-back')) return;                          // a back button walks the trail instead of adding to it
+    // the top menu, the logo and the footer's links are a fresh start: the trail is cleared, so the page you land on leads back to the room
+    if (a && a.closest('.site-header, .site-footer ul, .site-footer [data-room]')) { saveTrail([]); return; }
     const pg = document.body.dataset.page;
     const to = a && a.getAttribute('href'); if (to && same(to.replace(/^\.\//, ''), here())) return;
     if (pg === 'project' && to && /^project\.html/.test(to)) return;     // project → project (previous/next) keeps the original way back
-    const label = pg === 'home' ? 'the room' : document.title.split(' | ')[0];
+    const label = pg === 'home' ? 'the room' : document.body.dataset.backLabel || document.title.split(' | ')[0];
     const t = readTrail(); t.push({ href: here(), y: scrollY, label }); saveTrail(t);
   }
   function cameFrom() { const t = readTrail(); const c = t[t.length - 1]; return c && !same(c.href, here()) ? c : null; }

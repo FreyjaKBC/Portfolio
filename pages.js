@@ -67,7 +67,7 @@
     /* ---------- one project (case study) ---------- */
     project(meta) {
       // meta: a page that borrows the case-study layout without being one of the projects (Behind the portfolio)
-      const list = S.projects, p = meta || projectById(param('id')) || list[0]; document.title = p.title + ' | ' + P.short;
+      const list = S.projects, p = meta || projectById(param('id')) || list[0]; document.title = p.title + ' | ' + P.short; if (p.backLabel) document.body.dataset.backLabel = p.backLabel;   // a shorter name for back buttons that lead here
       const ordered = [...list.filter(x => x.featured).sort((a, b) => a.order - b.order), ...(p.featured ? [] : [p])];
       const i = Math.max(0, ordered.indexOf(p)), prev = ordered[(i - 1 + ordered.length) % ordered.length], next = ordered[(i + 1) % ordered.length];
       const parent = p.parentJob && jobById(p.parentJob);
@@ -131,8 +131,8 @@
       // each case study gets its own picture rhythm, so they don't all read the same
       const L = p.layout || ({ bewrite: 'split', eggventures: 'bleed', trekanten: 'collage', rotatris: 'split', breadbykaerup: 'collage', emojis: 'classic' })[p.id] || 'classic';
       const from = cameFrom(), useFrom = from && from.href && !/^project\.html/.test(from.href) && from.href !== location.pathname.split('/').pop() + location.search;
-      const backTo = useFrom ? [from.href, from.label.charAt(0).toUpperCase() + from.label.slice(1)] : meta ? ['index.html', 'The room'] : parent ? ['job.html?id=' + parent.id, parent.place] : ['projects.html', 'Projects'];
-      const backBtn = `<a class="cs-back" href="${backTo[0]}"${useFrom ? ' data-back' : ''}${meta || /^index\.html/.test(backTo[0]) ? ' data-room' : ''} aria-label="Back to ${esc(backTo[1])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>${esc(backTo[1])}</span></a>`;
+      const backTo = useFrom ? [from.href, from.label] : meta ? ['index.html', 'the room'] : parent ? ['job.html?id=' + parent.id, parent.place] : ['projects.html', 'Projects'];
+      const backBtn = `<a class="back-room" href="${esc(backTo[0])}"${useFrom ? ' data-back' : ''}${meta || /^index\.html/.test(backTo[0]) ? ' data-room' : ''}>← Back to ${esc(backTo[1])}</a>`;   // the same back button as on every other page
       const headText = `<div class="eyebrow">${esc(p.type)}${p.year ? ' · ' + p.year : ''}</div><h1>${esc(p.title)}</h1><p class="cs-tagline">${esc(p.tagline || p.summary)}</p>`;
       const hero = L === 'split' ? '' : L === 'bleed' ? `<div class="cs-hero-bleed">${slot('hero', p.heroVisual, 21 / 9, p.video)}</div>`
         : L === 'collage' ? `<div class="cs-hero-collage">${slot('hero', p.heroVisual, 4 / 3, p.video)}<div>${slot('hero2', (p.heroExtra || [])[0] || '', 4 / 3)}${slot('hero3', (p.heroExtra || [])[1] || '', 4 / 3)}</div></div>`
@@ -203,7 +203,8 @@
       document.documentElement.style.setProperty('--accent', 'var(--green)');
       const words = ((S.about || {}).words || []).filter(w => (w.role || '').split(' · ').pop() === j.place);   // recommendations from people I worked with there
       const subs = S.projects.filter(p => p.parentJob === j.id).concat((j.projects || []).map(projectById).filter(p => p && p.parentJob !== j.id));
-      set(`<header class="page-head wrap">${crumbs([['Study & work', 'experience.html'], [j.place]])}<div class="eyebrow">${years(j)}</div>
+      const jc = cameFrom(), jBack = jc ? backLink() : `<a class="back-room" href="experience.html">← Back to Study &amp; work</a>`;   // the standard back button; arriving directly, it leads to Study & work
+      set(`<header class="page-head wrap">${jBack}<div class="eyebrow">${years(j)}</div>
           <h1>${esc(j.role)}</h1><p class="lead">${esc(j.place)}: ${esc(j.summary)}</p></header>
         <div class="wrap">${j.photos ? `<div class="media-row job-photos">${j.photos.map(src => `<button type="button" class="ph"><img src="${src}" alt="" loading="lazy"></button>`).join('')}</div>`
           : ''}   <!-- no photos for this job: no row of pictures (no placeholders) -->
@@ -214,7 +215,7 @@
             ${w.original ? `<details><summary>Original wording</summary><p lang="da">“${esc(w.original)}”</p></details>` : ''}</figcaption></figure>`).join('')}</div></section>` : ''}
           ${j.bullets ? `<section class="p-section"><div><h2>What I did</h2></div><div><ul>${j.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div></section>` : ''}
           ${subs.length ? `<section class="p-section"><div><h2>Projects from here</h2></div><div class="grid">${subs.map(p => projectCard(p)).join('')}</div></section>` : ''}
-          <p>${cameFrom() && !/^experience\.html/.test(cameFrom().href) ? backLink('btn ghost') + ' ' : ''}<a class="btn ghost" href="experience.html">${cameFrom() && !/^experience\.html/.test(cameFrom().href) ? 'All study &amp; work' : '← All study &amp; work'}</a></p></div>`);
+          ${jc && !/^experience\.html/.test(jc.href) ? '<p><a class="btn ghost" href="experience.html">All study &amp; work →</a></p>' : ''}</div>`);
       if (j.photos) $$('.job-photos button', app).forEach((b, i) => b.addEventListener('click', () => lightbox(j.photos.map(src => ({ src, title: j.place, caption: '' })), i)));
     },
 
