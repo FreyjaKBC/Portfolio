@@ -105,8 +105,10 @@
   function play(i) {
     stop(true);
     const C = new (window.AudioContext || window.webkitAudioContext)(), T = TRACKS[i], master = C.createGain(), lp = C.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = T.wave === 'square' ? 2600 : 1800; master.gain.value = 0; master.gain.linearRampToValueAtTime(.24, C.currentTime + 1.2);   // a little louder than before (.16)
-    lp.connect(master).connect(C.destination);
+    lp.type = 'lowpass'; lp.frequency.value = T.wave === 'square' ? 2600 : 1800; master.gain.value = 0; master.gain.linearRampToValueAtTime(2.8, C.currentTime + 1.2);
+    // a soft limiter after the volume, so it can be clearly audible on laptop speakers without ever distorting
+    const lim = C.createDynamicsCompressor(); lim.threshold.value = -14; lim.knee.value = 8; lim.ratio.value = 4; lim.attack.value = .005; lim.release.value = .2;
+    lp.connect(master).connect(lim).connect(C.destination);
     const beat = 60 / T.bpm, note = (m, t, d, type, vol) => { const o = C.createOscillator(), g = C.createGain(); o.type = type; o.frequency.value = hz(m);
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.06, d * .3)); g.gain.exponentialRampToValueAtTime(.0008, t + d);
       o.connect(g).connect(lp); o.start(t); o.stop(t + d + .05); };
@@ -114,13 +116,13 @@
     const hat = t => { const s = C.createBufferSource(), g = C.createGain(), f = C.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000; s.buffer = noiseBuf;
       g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.001, t + .05); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + .06); };
     if (T.crackle) { const s = C.createBufferSource(), g = C.createGain(), f = C.createBiquadFilter(); s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1200;
-      g.gain.value = .012; s.connect(f).connect(g).connect(master); s.start(); }
+      g.gain.value = .008; s.connect(f).connect(g).connect(master); s.start(); }
     let next = C.currentTime + .1, step = 0;
     const tick = () => { while (next < C.currentTime + .25) {
         const bar = Math.floor(step / 8) % T.chords.length, ch = T.chords[bar], s8 = step % 8;
-        if (s8 === 0) { ch.forEach(m => note(m, next, beat * 4, T.wave === 'square' ? 'triangle' : T.wave, .035)); note(ch[0] - 24, next, beat * 2, 'sine', .14); }
-        if (s8 === 4) note(ch[0] - 24, next, beat * 1.5, 'sine', .11);
-        if (step % 2 === 0 || T.wave === 'square') note(ch[T.arp[s8]] + 12, next, beat * .9, T.wave, T.wave === 'square' ? .035 : .05);
+        if (s8 === 0) { ch.forEach(m => note(m, next, beat * 4, T.wave === 'square' ? 'triangle' : T.wave, .035)); note(ch[0] - 12, next, beat * 2, 'sine', .11); }   // bass one octave up: small speakers can't play the lowest notes
+        if (s8 === 4) note(ch[0] - 12, next, beat * 1.5, 'sine', .085);
+        if (step % 2 === 0 || T.wave === 'square') note(ch[T.arp[s8]] + 12, next, beat * .9, T.wave, T.wave === 'square' ? .04 : .06);
         if (s8 % 2 === 1) hat(next);
         next += beat / 2; step++; } };
     tick(); const timer = setInterval(tick, 60);

@@ -711,7 +711,7 @@ window.SITE = {
           { src: 'media/clothing/doodle-2.webp', cap: 'Another doodle', sub: '2023' },
           { src: 'media/clothing/doodle-4.webp', cap: 'More plates', sub: '2023' },
           { src: 'media/clothing/hen-tees.webp', cap: 'For a hen party', sub: '2026' },
-          { src: 'media/clothing/hen-tees-2.webp', cap: 'Front and back', sub: '2026' }] },
+          { src: 'media/clothing/hen-tees-2.webp', cap: 'The bride and her party', sub: '2026' }] },
       { id: 'costumes', heading: 'Costumes', text: 'I love an invite to a costume party, and I will not disappoint.', cols: 3, items: [
           { src: 'media/clothing/phone.webp?v=2', cap: 'A Candy Crush phone' },
           { src: 'media/clothing/wings-3.webp', cap: 'Fairy wings' },
