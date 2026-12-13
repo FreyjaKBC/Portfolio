@@ -138,8 +138,6 @@ html.returning .scene { opacity: 0; transition: none; }
 .cues::before { content: ''; position: absolute; top: 0; left: 0; width: 44px; height: 1.5px; background: var(--ink); opacity: .25; }
 @media (max-width: 1000px) { .cues::before { left: calc(50% - 22px); } }
 .how, .scroll-cue { font: 500 15px/1.45 var(--font-body); color: var(--ink); margin: 0; max-width: 26em; text-decoration: none; }
-.room-tip { display: none; margin: 4px 0 0; font: 500 13px/1.4 var(--font-body); color: var(--ink-soft); }
-@media (max-width: 1000px), (hover: none) { .room-tip { display: block; } }   /* phones and tablets: a gentle hint that the room shines on a bigger screen */
 .how span, .scroll-cue span { color: var(--red); display: inline-block; margin-left: 4px; }
 .scroll-cue { font-weight: 700; }
 .scroll-cue span { animation: bob 1.6s ease-in-out infinite; }

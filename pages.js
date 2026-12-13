@@ -30,7 +30,7 @@
     tile.addEventListener('pointerenter', load); tile.addEventListener('focus', load); });
 
   // at the bottom of each art page: the other kinds of art, and the way back to all of it
-  const artExits = cur => `<p class="chips art-exits"><a class="chip" href="art.html">← All art</a>${[['paintings', 'paintings.html', 'Paintings'], ['digital', 'digital.html', 'Digital art']]
+  const artExits = cur => `<p class="chips art-exits"><a class="chip" href="art.html">← All art</a>${[['paintings', 'paintings.html', 'Paintings'], ['digital', 'digital.html', 'Digital art'], ['photo', 'photo.html', 'Photography']]
     .filter(x => x[0] !== cur).map(x => `<a class="chip" href="${x[1]}">${x[2]} →</a>`).join('')}</p>`;
   const R = {
     /* ---------- red binder: projects overview ---------- */
@@ -221,7 +221,7 @@
     /* ---------- art: the way into everything made by hand ---------- */
     art() {
       document.title = 'Art | ' + P.short; document.body.classList.add('gallery'); document.documentElement.style.setProperty('--accent', 'var(--orange)');
-      const A = S.artIndex, n = { paintings: S.art.works.length, digital: S.digital.works.length + Object.keys(S.digital.posters || {}).length };
+      const A = S.artIndex, n = { paintings: S.art.works.length, digital: S.digital.works.length + Object.keys(S.digital.posters || {}).length, photo: S.photo.photos.length };
       set(`${head(A.eyebrow, 'Art', A.intro, back)}
         <div class="wrap"><div class="art-doors">${A.doors.map(d => `<a class="door door-${d.id}" href="${d.href}">
           <div class="door-media" style="${d.bg ? '--door-bg:' + d.bg : ''}">${d.clip
@@ -555,7 +555,7 @@
     games() {
       document.title = 'Games | ' + P.short; document.body.classList.add('arcade');
       const games = S.projects.filter(p => p.tags.includes('games'));
-      set(`<div class="wrap" style="padding-top:clamp(28px,5vw,64px)">${crumbs([['Projects', 'projects.html'], ['Games']])}
+      set(`<div class="wrap" style="padding-top:clamp(28px,5vw,64px)"><p class="games-back">${back}</p>
         <div class="cabinet">
           <h1>SELECT YOUR GAME</h1>
           <div class="carts">${games.map((p, i) => `<a class="cart" href="project.html?id=${p.id}"><div class="p1">PLAYER ${i + 1}</div>
@@ -564,7 +564,7 @@
           <section class="tt-section" id="tt-section" aria-labelledby="tt-h" hidden><h1 id="tt-h">PLAY A ROUND</h1>
             <p class="tt-intro">The game that started <a href="project.html?id=rotatris">Rotatris</a>, but here you rotate with a key instead of a giant controller.</p>
             <div class="tt" id="tetris"></div></section></div>
-          <p style="margin-top:24px">${back} <a class="chip" href="projects.html">All projects</a></p></div>`);
+          <p style="margin-top:24px"><a class="chip" href="projects.html">All projects</a></p></div>`);
       // SURPRISE: the Konami code (↑↑↓↓←→←→ B A) makes the cabinet glow in rainbow colours
       // SURPRISE: the game hides behind INSERT COIN. A coin switches the screen on; later coins take you back to it
       let on = false;
@@ -613,7 +613,7 @@
           <section class="p-section"><div><h2>Photography &amp; social media at work</h2></div><div>
             ${work.map(j => `<h3>${esc(j.role)}, ${esc(j.place)}</h3><p>${esc(j.summary)}</p>${j.bullets ? `<ul>${j.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
               ${j.page ? `<p><a href="job.html?id=${j.id}" style="font-weight:800">More about this job →</a></p>` : ''}`).join('')}
-            </div></section></div>
+            </div></section>${artExits('photo')}</div>
         <div class="flash" aria-hidden="true"></div>`);
       bindLightbox(app, S.photo.photos, 'photo'); twoWay(app); deepOpen($$('.masonry .tile', app));
       // SURPRISE: a camera-flash every time a photo is opened
@@ -746,7 +746,7 @@
         ? `<li class="pin todo" style="--r:${tilt(i)}deg"><img class="me-sleepy" src="img/me/sleepy.webp" alt="" loading="lazy"><span>To come</span><p>${esc(w)}</p></li>`
         : w.loop   // a short silent film that plays by itself while it is on screen
           ? `<li class="pin" style="--r:${tilt(i)}deg">${w.href ? `<a class="pin-loop" href="${w.href}">` : '<div class="pin-loop">'}<video muted loop playsinline data-auto preload="none" poster="${w.src}" aria-label="${esc(w.cap)}"><source src="${w.loop.replace(/\.mp4$/, '.webm')}" type="video/webm"><source src="${w.loop}" type="video/mp4"></video>${w.href ? '</a>' : '</div>'}<p>${esc(w.cap)}</p></li>`
-        : `<li class="pin" style="--r:${tilt(i)}deg">${w.href ? `<a href="${w.href}">` : `<button type="button" class="pin-open" data-src="${w.src}">`}<img src="${w.src}" alt="${esc(w.cap)}" loading="lazy" width="${w.w}" height="${w.h}">${w.clip ? '<span class="pin-play" aria-hidden="true">▶</span>' : ''}${w.href ? '</a>' : '</button>'}<p>${esc(w.cap)}</p></li>`;
+        : `<li class="pin" style="--r:${tilt(i)}deg">${w.href ? `<a href="${w.href}">` : `<button type="button" class="pin-open" data-src="${w.src}">`}<img src="${w.src}" alt="${esc(w.cap)}" loading="lazy" width="${w.w}" height="${w.h}"${w.pos ? ` style="object-position:${w.pos}"` : ''}>${w.clip ? '<span class="pin-play" aria-hidden="true">▶</span>' : ''}${w.href ? '</a>' : '</button>'}<p>${esc(w.cap)}</p></li>`;
       const q = A.people.quote;
       set(`<section class="page-head wrap">${back}<div class="about-hero" style="margin-top:28px">
             ${A.portrait ? `<figure class="portrait real-portrait"><img src="${A.portrait.src}" alt="Freyja" width="900" height="1200"><figcaption>${esc(A.portrait.cap)}</figcaption></figure>`
